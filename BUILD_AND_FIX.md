@@ -79,6 +79,36 @@ Our `REBUFFER_MS` maps to `bufferForPlaybackAfterRebufferMs`, so it must be ≤ 
 
 ---
 
+## Critical: Decoder Mode Must Be AUTO
+
+### The Problem with HARDWARE Mode
+
+Setting Decoder Mode to `HARDWARE` (or HARDWARE_PREFERRED) forces the Android TV's hardware HEVC decoder. On many Android TV devices, the hardware HEVC decoder is **unreliable for high-bitrate 4K HDR streams**, leading to:
+
+1. **Video stall** — the decoder stops producing frames
+2. **TsExtractor crash** — on reconnect, the TS extractor fails on a seek operation with `IllegalStateException`
+3. **Retry cascade** — the player retries up to 10 times, cycling through "black screen → retrying HLS" for 50+ seconds
+
+This was confirmed via logcat on an Android TV device (Sony/Panasonic with `OMX.MS.HEVC.Decoder`):
+
+```
+video-stall  decoder=OMX.MS.HEVC.Decoder  policy=HARDWARE_PREFERRED
+    ↓
+IllegalStateException at TsExtractor.seek()
+    ↓
+retry attempt=7 delayMs=5000  (already cycling for ~50s)
+```
+
+### The Fix
+
+**Settings → Playback → Decoder Mode → `AUTO`**
+
+`AUTO` mode lets the app's compatibility heuristics choose the best decoder for each stream. It learns from past successes/failures per device, decoder, and stream type. If `AUTO` still has issues, try `SOFTWARE` to bypass the hardware decoder entirely.
+
+> ⚠️ This bug exists in the **original app too** — it's a device/decoder issue, not something introduced by our buffer changes. The larger buffers may actually make it more noticeable because the decoder has more data to chew through before stalling.
+
+---
+
 ## How to Build (from scratch on macOS)
 
 ### Prerequisites
@@ -204,8 +234,10 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 |---|---|---|
 | App crashes on launch | Missing permissions or data | Clear app data, re-add provider |
 | HTTP 458 error | Provider connection limit | Force-stop the other StreamVault app |
+| Black screen → retrying HLS loop | Hardware HEVC decoder stall | **Decoder Mode → AUTO** (Settings → Playback) |
 | Black screen, no playback | Stream URL changed | Re-sync provider or refresh M3U URL |
 | `minBufferMs cannot be less than...` | Buffer constraint violation | Ensure `REBUFFER_MS <= all minBufferMs values` |
+| Frequent buffering despite good network | Buffer too small for high-bitrate stream | This fix addresses this; verify changes applied |
 
 ---
 
