@@ -12,17 +12,18 @@ internal data class PlaybackBufferPolicy(
 
 internal object PlaybackBufferPolicies {
     private const val DEFAULT_TARGET_BUFFER_BYTES = -1
-    private const val MPEG_TS_LIVE_TARGET_BUFFER_BYTES = 16 * 1024 * 1024
-    private const val MPEG_TS_LIVE_MIN_BUFFER_MS = 5_000
-    private const val MPEG_TS_LIVE_MAX_BUFFER_MS = 10_000
-    private const val LIVE_MIN_BUFFER_MS = 8_000
-    private const val LIVE_MAX_BUFFER_MS = 30_000
-    private const val COMPAT_LIVE_MIN_BUFFER_MS = 15_000
-    private const val COMPAT_LIVE_MAX_BUFFER_MS = 45_000
+    private const val MPEG_TS_LIVE_TARGET_BUFFER_BYTES = 48 * 1024 * 1024
+    private const val LIVE_TARGET_BUFFER_BYTES = 32 * 1024 * 1024
+    private const val MPEG_TS_LIVE_MIN_BUFFER_MS = 15_000
+    private const val MPEG_TS_LIVE_MAX_BUFFER_MS = 30_000
+    private const val LIVE_MIN_BUFFER_MS = 30_000
+    private const val LIVE_MAX_BUFFER_MS = 90_000
+    private const val COMPAT_LIVE_MIN_BUFFER_MS = 45_000
+    private const val COMPAT_LIVE_MAX_BUFFER_MS = 120_000
     private const val VOD_MIN_BUFFER_MS = 90_000
     private const val VOD_MAX_BUFFER_MS = 240_000
-    private const val PLAYBACK_BUFFER_MS = 1_500
-    private const val REBUFFER_MS = 5_000
+    private const val PLAYBACK_BUFFER_MS = 12_000
+    private const val REBUFFER_MS = 15_000
     private const val VOD_PLAYBACK_BUFFER_MS = 8_000
     private const val VOD_REBUFFER_MS = 18_000
 
@@ -44,7 +45,7 @@ internal object PlaybackBufferPolicies {
                 COMPAT_LIVE_MAX_BUFFER_MS,
                 PLAYBACK_BUFFER_MS,
                 REBUFFER_MS,
-                DEFAULT_TARGET_BUFFER_BYTES,
+                LIVE_TARGET_BUFFER_BYTES,
                 prioritizeTimeOverSizeThresholds = true
             )
         resolvedStreamType.isLive ->
@@ -54,7 +55,7 @@ internal object PlaybackBufferPolicies {
                 LIVE_MAX_BUFFER_MS,
                 PLAYBACK_BUFFER_MS,
                 REBUFFER_MS,
-                DEFAULT_TARGET_BUFFER_BYTES,
+                LIVE_TARGET_BUFFER_BYTES,
                 prioritizeTimeOverSizeThresholds = true
             )
         else ->
